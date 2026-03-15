@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dubai Residential Investment Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --navy: #0A1628;
+  --navy-mid: #0F2040;
+  --navy-light: #162B50;
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --gold-dim: #8A6F32;
+  --white: #F5F0E8;
+  --muted: #8896A8;
+  --green: #1A7A4A;
+  --amber: #D4A017;
+  --orange: #E07B39;
+  --red: #C0392B;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── NAVIGATION ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 64px;
+}
+
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+
+.nav-links li a {
+  display: block;
+  padding: 8px 16px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+
+.nav-links li a:hover,
+.nav-links li a.active {
+  color: var(--gold);
+  background: rgba(201,168,76,0.1);
+}
+
+/* ── PAGES ── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ══════════════════════════════════════
+   PAGE 1 — LANDING
+══════════════════════════════════════ */
+#page-home {
+  position: relative;
+  min-height: 100vh;
+}
+#page-home.active {
+  display: block;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(201,168,76,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(26,122,74,0.06) 0%, transparent 60%),
+    linear-gradient(180deg, #0A1628 0%, #0F2040 50%, #0A1628 100%);
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+  padding: 40px 40px 60px;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.hero-eyebrow span {
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.6;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+.hero-title em { font-style: italic; color: var(--gold-light, #E8C96A); font-weight: 300; }
+
+.hero-title span {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hero-subtitle {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 620px;
+  margin: 0 auto 48px;
+  font-weight: 300;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 52px;
+}
+
+.hero-stat {
+  padding: 24px 40px;
+  border: 1px solid rgba(201,168,76,0.15);
+  text-align: center;
+  position: relative;
+}
+
+.hero-stat:not(:last-child) {
+  border-right: none;
+}
+
+.hero-stat:first-child { border-radius: 8px 0 0 8px; }
+.hero-stat:last-child { border-radius: 0 8px 8px 0; }
+
+.hero-stat-num {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--gold);
+  display: block;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.hero-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 16px 36px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s;
+  margin-right: 12px;
+}
+
+.hero-cta:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(201,168,76,0.3);
+}
+
+.hero-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--muted);
+  padding: 16px 28px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all 0.25s;
+}
+
+.hero-cta-secondary:hover {
+  color: var(--white);
+  border-color: rgba(255,255,255,0.25);
+}
+
+.tier-showcase {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1100px;
+  padding: 0 40px 80px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.tier-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 24px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.tier-card:hover {
+  background: rgba(255,255,255,0.06);
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.tier-card-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-bottom: 16px;
+}
+
+.tier-card-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.tier-card-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.tier-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.tier-card-count {
+  color: var(--muted);
+}
+
+.tier-card-yield {
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* ══════════════════════════════════════
+   PAGE 2 — MAP
+══════════════════════════════════════ */
+#page-map {
+  padding-top: 64px;
+  height: 100vh;
+}
+#page-map.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-topbar {
+  background: var(--navy-mid);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.map-stats {
+  display: flex;
+  gap: 32px;
+}
+
+.map-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-stat-val {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.map-stat-key {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.map-tile-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.tile-btn {
+  padding: 5px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+}
+
+.tile-btn.active, .tile-btn:hover {
+  background: rgba(201,168,76,0.15);
+  color: var(--gold);
+  border-color: rgba(201,168,76,0.3);
+}
+
+.map-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.map-sidebar {
+  width: 300px;
+  background: var(--navy-mid);
+  border-right: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-search {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.search-input {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 9px 14px;
+  color: var(--white);
+  font-size: 13px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: rgba(201,168,76,0.4);
+}
+
+.search-input::placeholder { color: var(--muted); }
+
+.sidebar-filters {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.filter-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+  cursor: pointer;
+  margin-bottom: 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover { background: rgba(255,255,255,0.08); }
+.filter-btn.off { opacity: 0.4; }
+
+.filter-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.filter-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-count {
+  background: rgba(255,255,255,0.1);
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sidebar-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.sidebar-list::-webkit-scrollbar { width: 4px; }
+.sidebar-list::-webkit-scrollbar-track { background: transparent; }
+.sidebar-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.proj-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s;
+  gap: 8px;
+}
+
+.proj-item:hover { background: rgba(255,255,255,0.06); }
+.proj-item.selected { background: rgba(201,168,76,0.1); }
+
+.proj-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.proj-name {
+  font-size: 12px;
+  flex: 1;
+  color: var(--white);
+  line-height: 1.3;
+}
+
+.proj-yield {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+
+/* Map container */
+#leaflet-map {
+  flex: 1;
+  min-height: 0;
+  background: #0a1220;
+}
+
+/* Detail Panel */
+.detail-panel {
+  width: 300px;
+  background: var(--navy-mid);
+  border-left: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+}
+
+.detail-panel.open {
+  transform: translateX(0);
+}
+
+.detail-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.detail-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.detail-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--white);
+}
+
+.detail-close {
+  background: rgba(255,255,255,0.08);
+  border: none;
+  color: var(--muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  transition: all 0.2s;
+}
+
+.detail-close:hover { background: rgba(255,255,255,0.15); color: var(--white); }
+
+.detail-yield-card {
+  margin: 12px 16px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.detail-yield-num {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.detail-yield-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+}
+
+.detail-metrics {
+  padding: 0 16px;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.metric-row:last-child { border-bottom: none; }
+
+.metric-key {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.metric-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  font-family: var(--font-mono);
+}
+
+.metric-sub {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.conf-section {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.conf-label-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.conf-track {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.conf-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1A7A4A, #C9A84C);
+  transition: width 0.5s ease;
+}
+
+.conf-signal {
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.comm-section {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.section-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.comm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.comm-chip {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.prop-types {
+  padding: 0 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.prop-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.prop-type-chip {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.prop-type-chip span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  font-family: var(--font-mono);
+}
+
+/* ══════════════════════════════════════
+   LIGHT INNER PAGES
+══════════════════════════════════════ */
+.inner-page {
+  background: #F8F6F1;
+  color: #1a1a2e;
+  min-height: 100vh;
+  padding-top: 64px;
+}
+
+.inner-hero {
+  background: var(--navy);
+  padding: 60px 80px 50px;
+  border-bottom: 3px solid var(--gold);
+}
+
+.inner-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.inner-title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+
+.inner-subtitle {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+.inner-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 60px 40px;
+}
+
+.content-section {
+  margin-bottom: 56px;
+}
+
+.content-section h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+  display: inline-block;
+}
+
+.content-section p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #3a3a5c;
+  margin-bottom: 16px;
+}
+
+.content-section ul {
+  padding-left: 20px;
+  margin-bottom: 16px;
+}
+
+.content-section ul li {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #3a3a5c;
+  margin-bottom: 8px;
+}
+
+/* Steps */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.step-card {
+  background: white;
+  border-radius: 12px;
+  padding: 28px;
+  border: 1px solid #e8e4dc;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  position: relative;
+}
+
+.step-num {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  color: rgba(201,168,76,0.2);
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  line-height: 1;
+}
+
+.step-icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.step-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.step-desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #666;
+}
+
+/* Methodology */
+.pipeline-flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 24px 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.pipe-step {
+  background: white;
+  border: 2px solid var(--navy);
+  border-radius: 8px;
+  padding: 14px 20px;
+  text-align: center;
+  flex-shrink: 0;
+  min-width: 130px;
+}
+
+.pipe-step-icon { font-size: 20px; margin-bottom: 4px; }
+.pipe-step-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.pipe-arrow {
+  color: var(--gold);
+  font-size: 20px;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid #e8e4dc;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.metric-card-num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--gold-dim);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.metric-card-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.var-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.var-table th {
+  background: var(--navy);
+  color: var(--gold);
+  padding: 12px 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.var-table td {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #3a3a5c;
+  border-bottom: 1px solid #f0ede8;
+}
+
+.var-table tr:last-child td { border-bottom: none; }
+.var-table tr:nth-child(even) td { background: #faf9f6; }
+
+/* Ethics */
+.ethics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.ethics-card {
+  background: white;
+  border-radius: 12px;
+  padding: 28px;
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.ethics-card-icon { font-size: 28px; margin-bottom: 12px; }
+.ethics-card-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 10px;
+}
+
+.ethics-card-text {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #555;
+}
+
+.disclaimer-box {
+  background: #fff8e6;
+  border: 1px solid #e8c96a;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-top: 24px;
+}
+
+.disclaimer-box p {
+  font-size: 13px;
+  color: #6b5b00;
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+/* Help */
+.faq-list { margin-top: 16px; }
+
+.faq-item {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e8e4dc;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.faq-q {
+  padding: 16px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--navy);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.faq-q:hover { background: #faf9f6; }
+
+.faq-a {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.7;
+}
+
+.faq-a.open {
+  padding: 0 20px 16px;
+  max-height: 200px;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.glossary-item {
+  background: white;
+  border-radius: 10px;
+  padding: 16px 20px;
+  border: 1px solid #e8e4dc;
+}
+
+.glossary-term {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--navy);
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+}
+
+.glossary-def {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.contact-card {
+  background: var(--navy);
+  border-radius: 12px;
+  padding: 32px 40px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contact-info h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.contact-info p {
+  color: var(--muted) !important;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.contact-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(201,168,76,0.15);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 8px;
+  padding: 10px 20px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+
+.contact-email:hover {
+  background: rgba(201,168,76,0.25);
+}
+
+/* Footer */
+.inner-footer {
+  background: var(--navy);
+  padding: 24px 80px;
+  border-top: 1px solid rgba(201,168,76,0.15);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold);
+}
+
+/* Data timestamp */
+.data-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 100px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  margin-bottom: 20px;
+}
+
+.dot-live {
+  width: 6px; height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Responsive nav */
+@media (max-width: 768px) {
+  nav { padding: 0 16px; }
+  .nav-links { display: none; }
+  .hero-stats { flex-direction: column; }
+  .hero-stat { border: 1px solid rgba(201,168,76,0.15); border-radius: 8px; }
+  .tier-showcase { grid-template-columns: repeat(2,1fr); }
+  .map-sidebar { display: none; }
+  .metrics-grid { grid-template-columns: 1fr; }
+  .ethics-grid { grid-template-columns: 1fr; }
+  .glossary-grid { grid-template-columns: 1fr; }
+  .inner-hero { padding: 40px 24px 32px; }
+  .inner-content { padding: 40px 24px; }
+}
+
+/* ── About Section ── */
+.about-section {
+  background: #fff;
+  padding: 64px 80px;
+}
+.about-inner {
+  max-width: 780px;
+}
+.about-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.about-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.5vw, 42px);
+  font-weight: 400;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.about-rule {
+  width: 48px;
+  height: 2px;
+  background: var(--gold);
+  margin-bottom: 24px;
+}
+.about-text {
+  font-size: 15px;
+  color: #444;
+  line-height: 1.8;
+  max-width: 720px;
+}
+
+/* ── Pill Tier Filter ── */
+.pill-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 6px;
+}
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.6);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.pill-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.pill-btn.active-pill {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201,168,76,0.15);
+}
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.proj-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-item { overflow: hidden; }
+</style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-brand" onclick="showPage('home')" style="font-family:var(--font-display);font-size:17px;font-weight:600;color:var(--gold);letter-spacing:0.3px;cursor:pointer;">Dubai Residential <span style="color:rgba(255,255,255,0.45);font-weight:300;">Investment Intelligence</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home');return false;" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('map');return false;" id="nav-map">Map</a></li>
+    <li><a href="#" onclick="showPage('howto');return false;" id="nav-howto">How to Use</a></li>
+    <li><a href="#" onclick="showPage('methodology');return false;" id="nav-methodology">Methodology</a></li>
+    <li><a href="#" onclick="showPage('ethics');return false;" id="nav-ethics">Ethics</a></li>
+    <li><a href="#" onclick="showPage('help');return false;" id="nav-help">Help</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — HOME
+══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div style="position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 40px 80px;padding-top:calc(64px + 56px);">
+    <div style="position:absolute;inset:0;background-image:url('data:image/png;base64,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');background-size:cover;background-position:center center;z-index:0;"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,0.65) 0%,rgba(10,22,40,0.45) 40%,rgba(10,22,40,0.78) 100%);z-index:1;"></div>
+    <div style="position:relative;z-index:2;max-width:900px;width:100%;margin-top:40px;">
+      <div style="font-size:11px;font-weight:500;letter-spacing:0.22em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <span style="display:inline-block;width:36px;height:1px;background:var(--gold);opacity:0.6;"></span>
+        DATA-DRIVEN INVESTMENT INTELLIGENCE
+        <span style="display:inline-block;width:36px;height:1px;background:var(--gold);opacity:0.6;"></span>
+      </div>
+      <h1 style="font-family:var(--font-display);font-size:clamp(42px,6vw,76px);font-weight:300;line-height:1.1;color:var(--white);margin-bottom:12px;letter-spacing:-0.5px;">
+        Dubai <em style="font-style:italic;color:var(--gold-light);">Residential</em><br>Investment Map
+      </h1>
+      <p style="font-size:15px;color:rgba(255,255,255,0.6);margin-bottom:48px;font-weight:300;">
+        Risk-return classification across 78 master projects &amp; 68 communities
+      </p>
+      <div style="display:flex;justify-content:center;gap:0;margin-bottom:52px;">
+        <div style="padding:24px 40px;border:1px solid rgba(201,168,76,0.15);border-right:none;border-radius:8px 0 0 8px;text-align:center;background:rgba(10,22,40,0.3);">
+          <span style="display:block;font-family:var(--font-display);font-size:36px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:6px;">78</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;">Projects</span>
+        </div>
+        <div style="padding:24px 40px;border:1px solid rgba(201,168,76,0.15);border-right:none;text-align:center;background:rgba(10,22,40,0.3);">
+          <span style="display:block;font-family:var(--font-display);font-size:36px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:6px;">5.78%</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;">Avg Gross Yield</span>
+        </div>
+        <div style="padding:24px 40px;border:1px solid rgba(201,168,76,0.15);border-right:none;text-align:center;background:rgba(10,22,40,0.3);">
+          <span style="display:block;font-family:var(--font-display);font-size:36px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:6px;">326K</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;">Transactions</span>
+        </div>
+        <div style="padding:24px 40px;border:1px solid rgba(201,168,76,0.15);border-radius:0 8px 8px 0;text-align:center;background:rgba(10,22,40,0.3);">
+          <span style="display:block;font-family:var(--font-display);font-size:36px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:6px;">87.5%</span>
+          <span style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;">Model Accuracy</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showPage('map')" style="background:var(--gold);color:var(--navy);font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;padding:16px 36px;border:none;border-radius:8px;cursor:pointer;">EXPLORE THE MAP →</button>
+        <button onclick="showPage('methodology')" style="background:transparent;color:rgba(255,255,255,0.8);font-family:var(--font-body);font-size:14px;font-weight:500;padding:16px 28px;border:1px solid rgba(255,255,255,0.3);border-radius:8px;cursor:pointer;">View Methodology</button>
+      </div>
+    </div>
+  </div>
+  <div style="background:#fff;padding:64px 80px;">
+    <div style="max-width:860px;width:100%;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;">About This Tool</div>
+      <h2 style="font-family:var(--font-display);font-size:clamp(26px,3.5vw,42px);font-weight:400;color:#0A1628;line-height:1.2;margin-bottom:16px;">What is Residential Investment Intelligence?</h2>
+      <div style="width:48px;height:2px;background:var(--gold);margin-bottom:24px;"></div>
+      <p style="font-size:15px;color:#444;line-height:1.8;max-width:100%;">This platform was built as part of a BALA302 capstone project at the University of Wollongong Dubai. The research set out to examine how transaction data from across Dubai could be used to compare communities by investment potential.<br><br>The result is an interactive map that classifies 78 communities into four investment tiers based on rental income, price growth, market activity, and price stability. Each tier reflects a different risk-return profile — from income-focused to capital appreciation. The confidence score on every classification shows how clearly a community fits its tier, so you know where the data is definitive and where it is less certain.</p>
+    </div>
+  </div>
+  <div style="background:var(--navy);padding:64px 48px;">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Investment Tiers</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(24px,3.5vw,38px);font-weight:300;color:var(--white);">Four Risk-Return Profiles</h2>
+        <div style="width:40px;height:2px;background:var(--gold);margin:14px auto 0;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;cursor:pointer;" onclick="showPage('map')">
+          <div style="width:12px;height:12px;border-radius:50%;background:#1A7A4A;margin-bottom:16px;"></div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:#4ABA7A;margin-bottom:12px;">High Yield</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.65;margin-bottom:20px;">Strong rental income relative to purchase price. Proven demand and stable liquidity.</div>
+          <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:14px;margin-top:auto;">
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:#4ABA7A;">6.84%</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px;">avg gross yield · 41 communities</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;cursor:pointer;" onclick="showPage('map')">
+          <div style="width:12px;height:12px;border-radius:50%;background:#C8A000;margin-bottom:16px;"></div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:#E8C84A;margin-bottom:12px;">Moderate</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.65;margin-bottom:20px;">Flagship destinations. High liquidity, institutional-grade assets, lower yield compression.</div>
+          <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:14px;margin-top:auto;">
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:#E8C84A;">5.57%</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px;">avg gross yield · 5 communities</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;cursor:pointer;" onclick="showPage('map')">
+          <div style="width:12px;height:12px;border-radius:50%;background:#D4620A;margin-bottom:16px;"></div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:#E88A4A;margin-bottom:12px;">Emerging</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.65;margin-bottom:20px;">Rapid price appreciation momentum. Buy before values compress as capital flows in.</div>
+          <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:14px;margin-top:auto;">
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:#E88A4A;">31.2%</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px;">avg YoY growth · 20 communities</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;cursor:pointer;" onclick="showPage('map')">
+          <div style="width:12px;height:12px;border-radius:50%;background:#B02020;margin-bottom:16px;"></div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:500;color:#E05050;margin-bottom:12px;">Low Yield</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.65;margin-bottom:20px;">Ultra-premium luxury assets. Capital appreciation play — not income-focused investments.</div>
+          <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:14px;margin-top:auto;">
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:#E05050;">3.95%</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px;">avg gross yield · 12 communities</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — MAP
+══════════════════════════════════════ -->
+<div id="page-map" class="page">
+  <div class="map-topbar">
+    <div class="map-stats">
+      <div class="map-stat">
+        <span class="map-stat-val">78</span>
+        <span class="map-stat-key">Master Projects</span>
+      </div>
+      <div class="map-stat">
+        <span class="map-stat-val">5.78%</span>
+        <span class="map-stat-key">Avg Yield</span>
+      </div>
+      <div class="map-stat">
+        <span class="map-stat-val">326K</span>
+        <span class="map-stat-key">Transactions</span>
+      </div>
+      <div class="map-stat">
+        <span class="map-stat-val">87.5%</span>
+        <span class="map-stat-key">Model Accuracy</span>
+      </div>
+    </div>
+    <div class="map-tile-btns">
+      <button class="tile-btn active" onclick="switchTile('dark',this)">Dark</button>
+      <button class="tile-btn" onclick="switchTile('light',this)">Light</button>
+      <button class="tile-btn" onclick="switchTile('street',this)">Street</button>
+    </div>
+  </div>
+  <div class="map-body">
+    <!-- Sidebar -->
+    <div class="map-sidebar">
+      <div class="sidebar-search">
+        <input type="text" class="search-input" id="proj-search" placeholder="🔍  Search communities..." oninput="filterProjects()">
+      </div>
+      <div class="sidebar-filters">
+        <div class="pill-filter-row">
+          <button class="pill-btn pill-all active-pill" onclick="toggleTier(0,this)" id="tier-btn-0">All</button>
+          <button class="pill-btn" onclick="toggleTier(1,this)" id="tier-btn-1"><span class="pill-dot" style="background:#1A7A4A"></span>High Yield</button>
+          <button class="pill-btn" onclick="toggleTier(2,this)" id="tier-btn-2"><span class="pill-dot" style="background:#D4A017"></span>Moderate</button>
+          <button class="pill-btn" onclick="toggleTier(3,this)" id="tier-btn-3"><span class="pill-dot" style="background:#E07B39"></span>Emerging</button>
+          <button class="pill-btn" onclick="toggleTier(4,this)" id="tier-btn-4"><span class="pill-dot" style="background:#C0392B"></span>Low Yield</button>
+        </div>
+      </div>
+      <div class="sidebar-list" id="proj-list"></div>
+    </div>
+
+    <!-- Map -->
+    <div id="leaflet-map"></div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detail-panel">
+      <div class="detail-header">
+        <div>
+          <div class="detail-tier-badge" id="d-tier-badge">—</div>
+          <div class="detail-name" id="d-name">—</div>
+        </div>
+        <button class="detail-close" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="detail-yield-card">
+        <div class="detail-yield-num" id="d-yield">—</div>
+        <div class="detail-yield-label">Gross Rental Yield</div>
+      </div>
+      <div class="detail-metrics">
+        <div class="metric-row">
+          <span class="metric-key">💰 Avg Sale Price</span>
+          <span class="metric-val" id="d-price">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">🏠 Avg Annual Rent</span>
+          <span class="metric-val" id="d-rent">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">📈 YoY Price Growth</span>
+          <span class="metric-val" id="d-yoy">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-key">📊 Transactions</span>
+          <div style="text-align:right">
+            <div class="metric-val" id="d-txns">—</div>
+            <div class="metric-sub">since 2020</div>
+          </div>
+        </div>
+      </div>
+      <div class="conf-section">
+        <div class="conf-label-row">
+          <span style="font-size:11px;color:var(--muted)">🎯 Model Confidence</span>
+          <span style="font-size:12px;font-weight:600;font-family:var(--font-mono)" id="d-conf-val">—</span>
+        </div>
+        <div class="conf-track">
+          <div class="conf-fill" id="d-conf-bar" style="width:0%"></div>
+        </div>
+        <div class="conf-signal" id="d-conf-signal">—</div>
+      </div>
+      <div class="prop-types">
+        <div class="section-label">Property Types Available</div>
+        <div class="prop-type-grid" id="d-prop-types"></div>
+      </div>
+      <div class="comm-section">
+        <div class="section-label">DLD Communities</div>
+        <div class="comm-chips" id="d-communities"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — HOW TO USE
+══════════════════════════════════════ -->
+<div id="page-howto" class="page inner-page">
+  <div class="inner-hero">
+    <div class="inner-eyebrow">Guide</div>
+    <h1 class="inner-title">How to Use This Tool</h1>
+    <p class="inner-subtitle">A step-by-step guide to navigating the Dubai Residential Investment Intelligence map and interpreting its outputs.</p>
+  </div>
+  <div class="inner-content">
+
+    <div class="content-section">
+      <h2>Getting Started</h2>
+      <p>This tool classifies 78 Dubai residential master project communities into four investment tiers based on gross rental yield, price volatility, year-on-year price growth, and transaction volume. Follow the steps below to get the most from it.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">🗂️</div>
+        <div class="step-title">Filter by Tier</div>
+        <div class="step-desc">Use the left sidebar to show or hide investment tiers. Toggle off tiers you are not interested in to focus only on communities that match your investment strategy.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Search a Community</div>
+        <div class="step-desc">Type any community name in the search bar. The sidebar list and map markers will filter in real time. Click any result to jump to that community on the map.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">📍</div>
+        <div class="step-title">Click a Marker</div>
+        <div class="step-desc">Click any dot on the map to open the community detail panel. Larger dots indicate higher transaction volume — a measure of market liquidity.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">📊</div>
+        <div class="step-title">Read the Detail Panel</div>
+        <div class="step-desc">The panel shows gross yield, average sale price per sqm, average annual rent, year-on-year price growth, total transactions since 2020, and model confidence.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">05</div>
+        <div class="step-icon">🎯</div>
+        <div class="step-title">Interpret Confidence</div>
+        <div class="step-desc">Strong Signal (85–100%) means the model is highly certain of the tier classification. Borderline (below 65%) means the community sits between two tiers — verify independently before deciding.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">06</div>
+        <div class="step-icon">🗺️</div>
+        <div class="step-title">Switch Map Layers</div>
+        <div class="step-desc">Use the Dark / Light / Street buttons in the top-right to switch between map styles. Street view is useful for understanding a community's surroundings and accessibility.</div>
+      </div>
+    </div>
+
+    <!-- Metric Definitions -->
+    <div class="content-section" style="margin-top:56px;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Metric Definitions</div>
+      <h2>What each number means</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;">
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">Gross Yield %</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">Annual rent ÷ sale price. The primary income return measure. Gross — before service charges and vacancy.</div>
+      </div>
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">YoY Price Growth</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">Year-on-year change in avg price per sqft (2020–2025). Captures capital appreciation momentum.</div>
+      </div>
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">Avg Sale Price</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">Average price per sqft across all DLD-registered transactions. Gauge for market positioning and entry cost.</div>
+      </div>
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">Avg Annual Rent</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">Average annual Ejari-registered rent contract value (AED/year). Drives the gross yield calculation.</div>
+      </div>
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">Transaction Count</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">Total DLD-registered sales over the study period. Higher count means a more active, liquid market.</div>
+      </div>
+      <div style="background:white;border:1px solid #e8e4dc;border-radius:8px;padding:24px 28px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+        <div style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px;">Model Confidence</div>
+        <div style="font-size:13px;color:#666;line-height:1.65;">% of Random Forest decision trees that agreed on the tier. Strong: 85–100% · Moderate: 65–84% · Borderline: &lt;65%.</div>
+      </div>
+    </div>
+    <!-- Footnote -->
+    <div style="background:#faf9f6;border:1px solid #e8e4dc;border-radius:8px;padding:16px 24px;margin-bottom:56px;">
+      <p style="font-size:13px;color:#666;line-height:1.7;margin:0;"><strong style="color:var(--navy);">Note:</strong> All metrics are community-level averages derived from 2020–2025 transaction data. Gross yields only — net yields are typically 15–25% lower after service charges and vacancy.</p>
+    </div>
+
+<!-- Understanding the Tiers -->
+    <div class="content-section" style="margin-top:8px;">
+      <h2>Understanding the Tiers</h2>
+      <p style="font-size:14px;color:#555;margin-bottom:20px;">Dubai real estate investment strategies by risk and yield profile</p>
+    </div>
+    <!-- Summary bar -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;">
+      <div style="background:#1a1a2e;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#4ABA7A;margin-bottom:6px;"><span style="width:8px;height:8px;background:#1A7A4A;border-radius:50%;display:inline-block;"></span>High yield</div>
+        <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#4ABA7A;">6.84%</div>
+      </div>
+      <div style="background:#1a1a2e;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#E8C84A;margin-bottom:6px;"><span style="width:8px;height:8px;background:#C8A000;border-radius:50%;display:inline-block;"></span>Moderate</div>
+        <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#E8C84A;">5.57%</div>
+      </div>
+      <div style="background:#1a1a2e;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#E88A4A;margin-bottom:6px;"><span style="width:8px;height:8px;background:#D4620A;border-radius:50%;display:inline-block;"></span>Emerging</div>
+        <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#E88A4A;">5.26%</div>
+      </div>
+      <div style="background:#1a1a2e;border-radius:8px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#E05050;margin-bottom:6px;"><span style="width:8px;height:8px;background:#B02020;border-radius:50%;display:inline-block;"></span>Low yield</div>
+        <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#E05050;">3.95%</div>
+      </div>
+    </div>
+    <!-- Dark table -->
+    <div style="background:#1a1a2e;border-radius:10px;overflow:hidden;margin-bottom:40px;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <th style="padding:12px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);">Tier</th>
+            <th style="padding:12px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);">Avg Yield</th>
+            <th style="padding:12px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);">Investor Profile</th>
+            <th style="padding:12px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);">Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;background:#1A7A4A;border-radius:50%;flex-shrink:0;display:inline-block;"></span><span style="color:#4ABA7A;font-weight:600;">High yield</span></div></td>
+            <td style="padding:14px 16px;"><span style="font-family:var(--font-mono);color:#4ABA7A;font-weight:700;font-size:15px;">6.84%</span><br><span style="font-size:10px;color:rgba(255,255,255,0.35);">avg / yr</span></td>
+            <td style="padding:14px 16px;"><span style="background:rgba(26,122,74,0.25);color:#4ABA7A;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:500;">Buy-to-let, income</span></td>
+            <td style="padding:14px 16px;color:rgba(255,255,255,0.65);font-size:12px;line-height:1.5;">Maximise rental income.<br><span style="color:rgba(255,255,255,0.35);font-size:11px;">📍 International City · Silicon Oasis · Dubai South</span></td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;background:#C8A000;border-radius:50%;flex-shrink:0;display:inline-block;"></span><span style="color:#E8C84A;font-weight:600;">Moderate</span></div></td>
+            <td style="padding:14px 16px;"><span style="font-family:var(--font-mono);color:#E8C84A;font-weight:700;font-size:15px;">5.57%</span><br><span style="font-size:10px;color:rgba(255,255,255,0.35);">avg / yr</span></td>
+            <td style="padding:14px 16px;"><span style="background:rgba(200,160,0,0.25);color:#E8C84A;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:500;">Balanced growth</span></td>
+            <td style="padding:14px 16px;color:rgba(255,255,255,0.65);font-size:12px;line-height:1.5;">Flagship locations with high liquidity and lower risk.<br><span style="color:rgba(255,255,255,0.35);font-size:11px;">📍 JVC · Dubai Marina · Business Bay</span></td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.06);">
+            <td style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;background:#D4620A;border-radius:50%;flex-shrink:0;display:inline-block;"></span><span style="color:#E88A4A;font-weight:600;">Emerging</span></div></td>
+            <td style="padding:14px 16px;"><span style="font-family:var(--font-mono);color:#E88A4A;font-weight:700;font-size:15px;">5.26%</span><br><span style="font-size:10px;color:rgba(255,255,255,0.35);">avg / yr</span></td>
+            <td style="padding:14px 16px;"><span style="background:rgba(212,98,10,0.25);color:#E88A4A;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:500;">Growth-oriented</span></td>
+            <td style="padding:14px 16px;color:rgba(255,255,255,0.65);font-size:12px;line-height:1.5;">Buy early for price growth of 40–68% YoY.<br><span style="color:rgba(255,255,255,0.35);font-size:11px;">📍 DAMAC Hills 2 · Liwan 1 · Dubai Sports City</span></td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;background:#B02020;border-radius:50%;flex-shrink:0;display:inline-block;"></span><span style="color:#E05050;font-weight:600;">Low yield</span></div></td>
+            <td style="padding:14px 16px;"><span style="font-family:var(--font-mono);color:#E05050;font-weight:700;font-size:15px;">3.95%</span><br><span style="font-size:10px;color:rgba(255,255,255,0.35);">avg / yr</span></td>
+            <td style="padding:14px 16px;"><span style="background:rgba(176,32,32,0.25);color:#E05050;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:500;">Capital preservation</span></td>
+            <td style="padding:14px 16px;color:rgba(255,255,255,0.65);font-size:12px;line-height:1.5;">Premium assets — capital appreciation, not income.<br><span style="color:rgba(255,255,255,0.35);font-size:11px;">📍 Palm Jumeirah · Dubai Harbour</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+  <div class="inner-footer">
+    <span class="footer-text">Data: Dubai Land Department &amp; EJARI · 2020–2025 · BALA302 · University of Wollongong Dubai</span>
+    <span class="footer-brand">Dubai Residential Investment Intelligence</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — METHODOLOGY
+══════════════════════════════════════ -->
+<div id="page-methodology" class="page inner-page">
+  <div class="inner-hero">
+    <div class="inner-eyebrow">Technical</div>
+    <h1 class="inner-title">Methodology & Specifications</h1>
+    <p class="inner-subtitle">A transparent account of the data, variables, models, and decisions that underpin every classification shown on this map.</p>
+  </div>
+  <div class="inner-content">
+
+    <div class="content-section">
+      <h2>Data Sources</h2>
+      <p><strong>Dubai Land Department (DLD) Transactions Dataset</strong> — 815,429 rows of residential property transaction records from 2014–2025, sourced from Dubai's official open data portal. Filtered to residential apartments, 2020–2025, with a minimum of 30 transactions per master project, yielding 326,550 usable records across 78 master project communities.</p>
+      <p><strong>EJARI Rental Contracts Dataset</strong> — 5,000 rental contract records from the Emirates Real Estate Registration System. Filtered to apartment and unit types, 2020–2025. Bulk contracts adjusted by dividing annual amount by number of properties to derive per-unit rent.</p>
+      <div class="data-stamp">
+        <div class="dot-live"></div>
+        Data last updated: March 2026
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2>Analytical Pipeline</h2>
+      <div class="pipeline-flow">
+        <div class="pipe-step"><div class="pipe-step-icon">📥</div><div class="pipe-step-name">Raw Data<br>Import</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><div class="pipe-step-icon">🧹</div><div class="pipe-step-name">Data<br>Cleaning</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><div class="pipe-step-icon">⚙️</div><div class="pipe-step-name">Feature<br>Engineering</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><div class="pipe-step-icon">🔵</div><div class="pipe-step-name">K-Means<br>Clustering</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><div class="pipe-step-icon">🌲</div><div class="pipe-step-name">Random<br>Forest</div></div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step"><div class="pipe-step-icon">🗺️</div><div class="pipe-step-name">Interactive<br>Map</div></div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2>Variables</h2>
+      <table class="var-table">
+        <tr>
+          <th>Variable</th>
+          <th>Formula</th>
+          <th>Role</th>
+          <th>Rationale</th>
+        </tr>
+        <tr>
+          <td><strong>Gross Yield %</strong></td>
+          <td>(avg_rent_sqm / avg_sale_price_sqm) × 100</td>
+          <td>Independent (primary)</td>
+          <td>Direct measure of income return. Universal standard in real estate investment analysis.</td>
+        </tr>
+        <tr>
+          <td><strong>Price Volatility</strong></td>
+          <td>Std deviation of sale price/sqm</td>
+          <td>Independent (risk proxy)</td>
+          <td>Higher volatility = higher execution risk. Standard financial risk measure.</td>
+        </tr>
+        <tr>
+          <td><strong>YoY Price Growth %</strong></td>
+          <td>(2024 avg price − 2023 avg price) / 2023 avg price</td>
+          <td>Independent (momentum)</td>
+          <td>Capital appreciation signal. Differentiates stable from rapidly appreciating communities.</td>
+        </tr>
+        <tr>
+          <td><strong>Transaction Volume</strong></td>
+          <td>Count of sales 2020–2025</td>
+          <td>Independent (liquidity)</td>
+          <td>Market depth indicator. Low volume = harder to exit position.</td>
+        </tr>
+        <tr>
+          <td><strong>Investment Tier</strong></td>
+          <td>K-Means cluster label (1–4)</td>
+          <td>Dependent (target)</td>
+          <td>Classification output derived from unsupervised clustering, validated by Random Forest.</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="content-section">
+      <h2>Model Performance</h2>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-card-num">87.5%</div>
+          <div class="metric-card-label">Test Accuracy</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-card-num">84.7%</div>
+          <div class="metric-card-label">Cross-Validation (5-fold)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-card-num">96.2%</div>
+          <div class="metric-card-label">K-Means / RF Agreement</div>
+        </div>
+      </div>
+      <p>The model was trained on 54 projects (70%) and tested on 24 (30%), using stratified sampling to preserve tier proportions. Cross-validation confirms the 87.5% accuracy is not due to a fortunate train-test split. The 96.2% agreement between K-Means and Random Forest — two independent methods — validates that the four tiers represent genuine patterns in the data, not algorithmic artefacts.</p>
+    </div>
+
+    <div class="content-section">
+      <h2>Scope & Controls</h2>
+      <ul>
+        <li><strong>Property type:</strong> Residential apartments only. Villas, townhouses, and commercial units excluded to ensure comparable yield calculations across communities.</li>
+        <li><strong>Time period:</strong> 2020–2025. Pre-2020 data excluded due to structural market differences pre-COVID.</li>
+        <li><strong>Outlier removal:</strong> Transactions below 1st and above 99th price percentile removed per community to eliminate data entry errors.</li>
+        <li><strong>Minimum threshold:</strong> Communities with fewer than 30 transactions excluded to maintain statistical reliability.</li>
+        <li><strong>Aggregation:</strong> All metrics aggregated at master project level (not sub-community) to ensure map readability and data completeness.</li>
+      </ul>
+    </div>
+
+    <!-- Limitations + Future Work -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;">
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:#B02020;margin-bottom:8px;">Limitations</div>
+        <h3 style="font-family:var(--font-display);font-size:26px;font-weight:400;color:var(--navy);margin-bottom:6px;">What this model does not capture</h3>
+        <div style="width:40px;height:2px;background:#B02020;margin-bottom:24px;"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid #B02020;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Gross yield only</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Before service charges, management fees, and vacancy. Net yields are typically 15–25% lower.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid #B02020;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Backward-looking data</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Covers 2020–2025 including COVID recovery and the post-2021 golden visa demand surge. Past results do not guarantee future performance.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid #B02020;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Community-level averages</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Individual units within the same community can vary substantially in yield and quality.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid #B02020;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Community name matching</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Manual reconciliation between DLD and Ejari conventions. Some records may have been silently dropped.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Future Work</div>
+        <h3 style="font-family:var(--font-display);font-size:26px;font-weight:400;color:var(--navy);margin-bottom:6px;">Possible extensions</h3>
+        <div style="width:40px;height:2px;background:var(--gold);margin-bottom:24px;"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid var(--gold);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Net yield integration</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Incorporate RERA service charge data to compute net yields, providing a more accurate income measure.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid var(--gold);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Population &amp; migration variables</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Dubai Statistics Centre data via a two-level hierarchical model separating community and macro effects.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid var(--gold);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">Live DLD API integration</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Connect to DLD real-time transaction API for quarterly tier updates.</div>
+          </div>
+          <div style="padding:14px 16px;background:white;border:1px solid #e8e4dc;border-left:3px solid var(--gold);border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;">CPI-adjusted real yields</div>
+            <div style="font-size:12px;color:#666;line-height:1.6;">Adjust nominal yields for inflation to provide real return estimates, particularly post-2021.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="inner-footer">
+    <span class="footer-text">Data: Dubai Land Department & EJARI · 2020–2025 · BALA302 · University of Wollongong Dubai</span>
+    <span class="footer-brand">Dubai Residential Investment Intelligence</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 5 — ETHICS
+══════════════════════════════════════ -->
+<div id="page-ethics" class="page inner-page">
+  <div class="inner-hero">
+    <div class="inner-eyebrow">Transparency</div>
+    <h1 class="inner-title">Ethical Disclosure</h1>
+    <p class="inner-subtitle">A commitment to responsible data use, transparent methodology, and honest communication of what this tool can and cannot do.</p>
+  </div>
+  <div class="inner-content">
+    <div class="content-section">
+      <h2>Our Commitments</h2>
+      <div class="ethics-grid">
+        <div class="ethics-card">
+          <div class="ethics-card-icon">🏛️</div>
+          <div class="ethics-card-title">Open Government Data Only</div>
+          <div class="ethics-card-text">All data used in this tool is sourced exclusively from Dubai Land Department (DLD) and EJARI — publicly available government datasets. No proprietary data, no web scraping, no unlicensed third-party sources.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-card-icon">🔬</div>
+          <div class="ethics-card-title">Transparent Methodology</div>
+          <div class="ethics-card-text">Every analytical decision — from outlier thresholds to model parameters to the choice of K=4 over K=2 — is documented in the Methodology section. No hidden assumptions or black-box outputs.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-card-icon">⚠️</div>
+          <div class="ethics-card-title">Not Financial Advice</div>
+          <div class="ethics-card-text">This tool is an academic analytical exercise. It does not constitute financial, investment, or legal advice. Investment decisions should be made with the guidance of qualified professionals and independent due diligence.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-card-icon">📉</div>
+          <div class="ethics-card-title">Honest About Limitations</div>
+          <div class="ethics-card-text">Yield figures are gross, not net. Vacancy rates, service charges, and maintenance costs are not included. The model is backward-looking. These limitations are disclosed on every relevant page, not buried in footnotes.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-card-icon">🎓</div>
+          <div class="ethics-card-title">Academic Context</div>
+          <div class="ethics-card-text">This tool was developed as part of BALA302 — Business Analytics Industry Project at the University of Wollongong Dubai, 2025. It is produced for educational purposes under standard academic integrity guidelines.</div>
+        </div>
+        <div class="ethics-card">
+          <div class="ethics-card-icon">🤝</div>
+          <div class="ethics-card-title">No Commercial Affiliation</div>
+          <div class="ethics-card-text">This project has no affiliation with the Dubai Land Department, RERA, any real estate agency, developer, or investment firm. No commercial interest influences the tier classifications or recommendations presented.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2>Important Disclaimer</h2>
+      <div class="disclaimer-box">
+        <p><strong>Past performance does not guarantee future returns.</strong> The Dubai real estate market is subject to macroeconomic conditions, regulatory changes, and geopolitical factors not captured in this model. The 2020–2025 study period includes exceptional events including COVID-19 recovery, UAE golden visa policy changes, and significant expatriate inflows — conditions that may not persist. Any investment decision based on this tool should be independently verified by a qualified financial adviser. The authors accept no liability for investment outcomes arising from use of this tool.</p>
+      </div>
+    </div>
+  </div>
+  <div class="inner-footer">
+    <span class="footer-text">Data: Dubai Land Department & EJARI · 2020–2025 · BALA302 · University of Wollongong Dubai</span>
+    <span class="footer-brand">Dubai Residential Investment Intelligence</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE 6 — HELP
+══════════════════════════════════════ -->
+<div id="page-help" class="page inner-page">
+  <div class="inner-hero">
+    <div class="inner-eyebrow">Support</div>
+    <h1 class="inner-title">Help & Contact</h1>
+    <p class="inner-subtitle">Frequently asked questions, a glossary of key terms, and contact information for the project researcher.</p>
+  </div>
+  <div class="inner-content">
+
+    <div class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Why is my community not on the map? <span>+</span></div>
+          <div class="faq-a">Communities were included only if they had at least 30 residential apartment transactions between 2020–2025 AND verifiable rental contract data in EJARI. Communities with insufficient data were excluded to maintain statistical reliability. Villa-only communities (Arabian Ranches, The Meadows) were also excluded as this tool focuses on the residential apartment segment.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">What does gross yield mean? <span>+</span></div>
+          <div class="faq-a">Gross yield is the annual rental income divided by the purchase price, expressed as a percentage. It does not account for service charges, maintenance, vacancy periods, or financing costs. Net yield — which subtracts these costs — will always be lower. For Dubai apartments, typical service charges range from AED 10–40 per sqm annually depending on the community.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">What does the confidence score mean? <span>+</span></div>
+          <div class="faq-a">The confidence score is the Random Forest model's probability estimate for its tier classification. An 85%+ score means the community's characteristics strongly match the assigned tier. A score below 65% means the community sits close to a tier boundary — it could plausibly belong to an adjacent tier. Treat borderline communities with extra caution and verify with additional research.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Why are some well-known areas classified as Low Yield? <span>+</span></div>
+          <div class="faq-a">Premium areas like Palm Jumeirah, Dubai Harbour, and Bluewaters have very high sale prices relative to their rental income — which compresses yield. These are capital appreciation assets, not income assets. Their classification as Low Yield is accurate from an income perspective; it does not mean they are bad investments for growth-oriented investors.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">How current is the data? <span>+</span></div>
+          <div class="faq-a">The dataset covers transactions from 2020 to early 2026. The analysis was conducted in March 2026. The tool currently uses static data — it does not update automatically. A live data integration through the Dubai Land Department public API is identified as a future development priority.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">Why were K-Means and Random Forest used together? <span>+</span></div>
+          <div class="faq-a">K-Means is unsupervised — it discovers natural groupings in the data without needing pre-defined labels. This produced the four investment tiers. Random Forest is supervised — it was then trained on those tier labels to learn which variables predict them, validate the classifications, and generate confidence scores. Using both methods independently and finding 96.2% agreement between them strengthens confidence that the tiers reflect real patterns in the market.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2>Glossary</h2>
+      <div class="glossary-grid">
+        <div class="glossary-item">
+          <div class="glossary-term">Gross Yield %</div>
+          <div class="glossary-def">Annual rental income ÷ purchase price × 100. Does not include costs.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Price Volatility</div>
+          <div class="glossary-def">Standard deviation of sale prices within a community. Higher = more price uncertainty.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">YoY Price Growth</div>
+          <div class="glossary-def">Year-on-year change in average sale price per sqm. Measures capital appreciation momentum.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Transaction Volume</div>
+          <div class="glossary-def">Total number of sales 2020–2025. Higher volume = greater market liquidity.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">K-Means Clustering</div>
+          <div class="glossary-def">Unsupervised algorithm that groups data points by minimising within-cluster variance.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Random Forest</div>
+          <div class="glossary-def">Ensemble of decision trees that predicts investment tier and outputs confidence probability.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Model Confidence</div>
+          <div class="glossary-def">Random Forest prediction probability. Above 85% = Strong Signal. Below 65% = Borderline.</div>
+        </div>
+        <div class="glossary-item">
+          <div class="glossary-term">Master Project</div>
+          <div class="glossary-def">A large planned development zone in Dubai containing multiple sub-communities and buildings.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section">
+      <h2>Contact</h2>
+      <div class="contact-card">
+        <div class="contact-info">
+          <h3>Raniya Rafeeq</h3>
+          <p>BALA302 — Business Analytics Industry Project</p>
+          <p>University of Wollongong Dubai · 2026</p>
+          <a href="mailto:rr493@uowmail.edu.au" class="contact-email">✉️ rr493@uowmail.edu.au</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="inner-footer">
+    <span class="footer-text">Data: Dubai Land Department & EJARI · 2020–2025 · BALA302 · University of Wollongong Dubai</span>
+    <span class="footer-brand">Dubai Residential Investment Intelligence</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+// ── PAGE NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const navEl = document.getElementById('nav-' + id);
+  if(navEl) navEl.classList.add('active');
+  if(id === 'map' && !mapInitialised) initMap();
+  window.scrollTo(0,0);
+  return false;
+}
+
+// ── DATA ──
+const NAME_MAP = {
+  "Al Goze Fourth": "Al Quoz 4",
+  "Al Barshaa South Third": "Al Barsha South 3",
+  "Al Barsha South Fifth": "Al Barsha South 5",
+  "Al Thanyah Fifth": "Emirates Hills",
+  "Al Thanyah Third": "Emirates Hills 2",
+  "Marsa Dubai": "Dubai Marina Waterfront",
+  "Jumeriah Beach Residence  - JBR": "Jumeirah Beach Residence (JBR)",
+  "HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7": "Hadaeq MBR - District 7",
+  "DAMAC HILLS 2": "DAMAC Hills 2",
+  "DAMAC HILLS": "DAMAC Hills",
+  "SOBHA HARTLAND": "Sobha Hartland",
+  "TOWN SQUARE": "Town Square",
+  "WARSAN FIRST DEVELOPMENT": "Warsan First",
+  "LA MER": "La Mer",
+  "DownTown Dubai": "Downtown Dubai",
+  "Down Town Jabal Ali": "Downtown Jebel Ali",
+  "Liwan1": "Liwan 1",
+  "Mohammed Bin Rashid AL Maktoum City -District -1 Community": "MBR City - District 1",
+  "Mohammed Bin Rashid AL Maktoum District 11": "MBR City - District 11",
+  "Um Suqaim Third": "Umm Suqeim 3",
+  "Rega Al Buteen": "Rigga Al Buteen",
+  "Site A": "Site A — Dubai Media City",
+  "Business Park": "Business Park — Motor City",
+  "Zaabeel Second": "Za'abeel 2",
+  "Barsha Heights": "Barsha Heights (TECOM)",
+  "Dubai Land Residence Complex": "Dubai Land Residence (DLRC)"
+};
+
+function displayName(raw) {
+  return NAME_MAP[raw] || raw;
+}
+
+const PROP_TYPES = {
+  "Al Quoz 4": ["Studio","1BR","2BR"],
+  "Jumeirah Village Circle": ["Studio","1BR","2BR","3BR"],
+  "Dubai Marina": ["Studio","1BR","2BR","3BR","4BR+"],
+  "Business Bay": ["Studio","1BR","2BR","3BR"],
+  "Downtown Dubai": ["1BR","2BR","3BR","4BR+"],
+  "Palm Jumeirah": ["1BR","2BR","3BR","4BR+","Penthouse"],
+  "Dubai Hills Estate": ["Studio","1BR","2BR","3BR"],
+  "Dubai Creek Harbour": ["Studio","1BR","2BR","3BR"],
+  "Silicon Oasis": ["Studio","1BR","2BR","3BR"],
+  "International City Phase 1": ["Studio","1BR","2BR"],
+  "DAMAC Hills 2": ["Studio","1BR","2BR","3BR"],
+  "Dubai Sports City": ["Studio","1BR","2BR","3BR"],
+  "default": ["Studio","1BR","2BR","3BR"]
+};
+
+function getPropTypes(name) {
+  return PROP_TYPES[name] || PROP_TYPES["default"];
+}
+
+const PROJECTS = [
+  {"name":"Al Barari","lat":25.0980885,"lon":55.3080457,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.61,"sale_price":"12,857","rent":"63,505","yoy":5.2,"txns":"278","confidence":92,"communities":["Wadi Al Safa 3"]},
+  {"name":"Al Barsha First","lat":25.1061,"lon":55.2021,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.42,"sale_price":"11,306","rent":"62,428","yoy":9.6,"txns":"32","confidence":94,"communities":["Al Barsha First"]},
+  {"name":"Al Barsha South Fifth","lat":25.0521,"lon":55.1889,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.63,"sale_price":"11,531","rent":"49,079","yoy":20.8,"txns":"283","confidence":52,"communities":["Al Barsha South Fifth"]},
+  {"name":"Al Barshaa South Third","lat":25.0601,"lon":55.195,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":8.09,"sale_price":"9,459","rent":"50,799","yoy":1.7,"txns":"60","confidence":92,"communities":["Al Barshaa South Third"]},
+  {"name":"Al Furjan","lat":25.0304736,"lon":55.1522307,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.55,"sale_price":"11,068","rent":"47,204","yoy":11.7,"txns":"3,140","confidence":83,"communities":["Jabal Ali First"]},
+  {"name":"Al Goze Fourth","lat":25.1501,"lon":55.235,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":9.31,"sale_price":"6,682","rent":"43,129","yoy":14.4,"txns":"288","confidence":82,"communities":["Al Goze Fourth"]},
+  {"name":"Al Thanyah Fifth","lat":25.0983,"lon":55.1758,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":4.45,"sale_price":"17,934","rent":"87,699","yoy":6.4,"txns":"40","confidence":78,"communities":["Al Thanyah Fifth"]},
+  {"name":"Arjan","lat":25.0604482,"lon":55.2354735,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":9.63875,"yield":6.12,"sale_price":"12,517","rent":"50,799","yoy":6.7,"txns":"7,711","confidence":55,"communities":["Al Barshaa South Third"]},
+  {"name":"Burj Khalifa","lat":25.1970336,"lon":55.2741329,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":4.44,"sale_price":"28,417","rent":"114,326","yoy":-7.0,"txns":"241","confidence":68,"communities":["Burj Khalifa"]},
+  {"name":"Business Park","lat":25.048462,"lon":55.2349614,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.7,"sale_price":"28,276","rent":"152,500","yoy":3.4,"txns":"328","confidence":82,"communities":["Zaabeel Second"]},
+  {"name":"Dubai Investment Park First","lat":24.9921,"lon":55.1598,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.89,"sale_price":"9,227","rent":"46,534","yoy":12.3,"txns":"407","confidence":80,"communities":["Dubai Investment Park First"]},
+  {"name":"Dubai Investment Park Second","lat":24.985,"lon":55.165,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":14.77,"sale_price":"5,875","rent":"30,502","yoy":9.5,"txns":"139","confidence":97,"communities":["Dubai Investment Park Second"]},
+  {"name":"Dubai South Residential District","lat":24.9435557,"lon":55.2199262,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.95,"sale_price":"8,332","rent":"54,635","yoy":9.3,"txns":"1,103","confidence":99,"communities":["Madinat Al Mataar"]},
+  {"name":"Dubai Studio City","lat":25.0415641,"lon":55.2522587,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.12,"sale_price":"12,933","rent":"38,000","yoy":9.2,"txns":"1,090","confidence":78,"communities":["Al Hebiah Second"]},
+  {"name":"Festival City","lat":25.2230665,"lon":55.350095,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.7,"sale_price":"12,067","rent":"127,500","yoy":-0.6,"txns":"114","confidence":83,"communities":["Al Kheeran"]},
+  {"name":"HADAEQ SHEIKH MOHAMMED BIN RASHID - DISRICT 7","lat":25.165,"lon":55.295,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":9.14,"sale_price":"13,743","rent":"115,000","yoy":5.5,"txns":"607","confidence":96,"communities":["Hadaeq Sheikh Mohammed Bin Rashid"]},
+  {"name":"International City Phase 1","lat":25.1322737,"lon":55.3981414,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":8.64,"sale_price":"5,764","rent":"33,156","yoy":6.8,"txns":"3,428","confidence":97,"communities":["Al Warsan First"]},
+  {"name":"International City Phase 3","lat":25.1322737,"lon":55.4081414,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.85,"sale_price":"7,648","rent":"38,310","yoy":9.7,"txns":"769","confidence":93,"communities":["Warsan Fourth"]},
+  {"name":"Jumeirah Golf Estates","lat":25.0177925,"lon":55.1633352,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.31,"sale_price":"11,217","rent":"42,955","yoy":9.7,"txns":"377","confidence":84,"communities":["Me'Aisem First"]},
+  {"name":"Jumeirah Heights","lat":25.0655368,"lon":55.14557,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.46,"sale_price":"10,688","rent":"87,699","yoy":10.0,"txns":"98","confidence":97,"communities":["Al Thanyah Fifth"]},
+  {"name":"Jumeirah Village Triangle","lat":25.0498433,"lon":55.1907008,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.58,"sale_price":"13,372","rent":"49,079","yoy":-2.5,"txns":"1,975","confidence":81,"communities":["Al Barsha South Fifth"]},
+  {"name":"Living Legends","lat":25.0850789,"lon":55.2981217,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":11.56,"sale_price":"6,239","rent":"63,505","yoy":9.9,"txns":"103","confidence":98,"communities":["Wadi Al Safa 3"]},
+  {"name":"Meydan Racecourse Community","lat":25.158,"lon":55.305,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.65,"sale_price":"13,169","rent":"80,000","yoy":9.9,"txns":"765","confidence":94,"communities":["Nad Al Shiba First"]},
+  {"name":"Mirdif","lat":25.220229,"lon":55.4229998,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":4.24,"sale_price":"12,502","rent":"60,945","yoy":3.5,"txns":"504","confidence":86,"communities":["Mirdif"]},
+  {"name":"Mohammed Bin Rashid AL Maktoum City -District -1 Community","lat":25.182,"lon":55.278,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.47,"sale_price":"19,940","rent":"85,344","yoy":5.1,"txns":"1,846","confidence":90,"communities":["Al Merkadh"]},
+  {"name":"Motor City","lat":25.0476902,"lon":55.2382095,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.49,"sale_price":"9,043","rent":"55,100","yoy":9.8,"txns":"1,231","confidence":81,"communities":["Al Hebiah First"]},
+  {"name":"Rega Al Buteen","lat":25.265,"lon":55.32,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.6,"sale_price":"7,802","rent":"105,000","yoy":4.8,"txns":"27","confidence":95,"communities":["Rega Al Buteen"]},
+  {"name":"Remraam","lat":25.0013649,"lon":55.2488605,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.11,"sale_price":"7,477","rent":"48,030","yoy":9.9,"txns":"950","confidence":96,"communities":["Al Hebiah Fifth"]},
+  {"name":"SOBHA HARTLAND","lat":25.1774314,"lon":55.3079545,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.76125,"yield":6.67,"sale_price":"19,339","rent":"85,344","yoy":2.1,"txns":"7,009","confidence":73,"communities":["Al Merkadh"]},
+  {"name":"Silicon Oasis","lat":25.1217058,"lon":55.3855055,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.51,"sale_price":"8,003","rent":"44,731","yoy":11.0,"txns":"2,967","confidence":97,"communities":["Nad Al Shiba","Nadd Hessa"]},
+  {"name":"TOWN SQUARE","lat":25.0131153,"lon":55.2870243,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.04,"sale_price":"11,425","rent":"48,279","yoy":6.8,"txns":"3,764","confidence":95,"communities":["Al Yelayiss 2"]},
+  {"name":"The Greens","lat":25.0928617,"lon":55.1706219,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.8,"sale_price":"14,158","rent":"81,894","yoy":14.9,"txns":"1,687","confidence":42,"communities":["Al Thanyah Third"]},
+  {"name":"Trade Center Second","lat":25.218,"lon":55.282,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":8.28,"sale_price":"12,556","rent":"97,215","yoy":10.7,"txns":"94","confidence":98,"communities":["Trade Center Second"]},
+  {"name":"Um Suqaim Third","lat":25.135,"lon":55.205,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.37,"sale_price":"24,527","rent":"135,000","yoy":13.7,"txns":"1,955","confidence":53,"communities":["Um Suqaim Third"]},
+  {"name":"Uptown Mirdif","lat":25.2224534,"lon":55.4271357,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":7.12,"sale_price":"7,442","rent":"60,945","yoy":7.8,"txns":"72","confidence":95,"communities":["Mirdif"]},
+  {"name":"WARSAN FIRST DEVELOPMENT","lat":25.162,"lon":55.41,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":4.79,"sale_price":"10,392","rent":"33,156","yoy":-3.1,"txns":"528","confidence":75,"communities":["Al Warsan First"]},
+  {"name":"Wasl 1","lat":24.9614857,"lon":55.1509104,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.28,"sale_price":"18,889","rent":"140,000","yoy":10.0,"txns":"1,064","confidence":87,"communities":["Al Kifaf"]},
+  {"name":"Wasl Gate","lat":25.0258041,"lon":55.1075536,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":4.92,"sale_price":"12,485","rent":"47,204","yoy":7.9,"txns":"647","confidence":88,"communities":["Jabal Ali First"]},
+  {"name":"Zaabeel Second","lat":25.228,"lon":55.295,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":6.77,"sale_price":"23,796","rent":"152,500","yoy":11.4,"txns":"831","confidence":77,"communities":["Zaabeel Second"]},
+  {"name":"Al Barari","lat":25.0980885,"lon":55.3180457,"color":"#1A7A4A","tier":"High Yield","tier_num":1,"radius":8.0,"yield":5.45,"sale_price":"13,100","rent":"65,000","yoy":8.2,"txns":"190","confidence":89,"communities":["Wadi Al Safa 6"]},
+  {"name":"Wadi Al Safa 3","lat":25.1048407,"lon":55.3130371,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":4.85,"sale_price":"14,875","rent":"63,505","yoy":33.7,"txns":"18","confidence":89,"communities":["Wadi Al Safa 3"]},
+  {"name":"Business Bay","lat":25.1794564,"lon":55.2683707,"color":"#D4A017","tier":"Moderate","tier_num":2,"radius":22.79875,"yield":5.58,"sale_price":"20,621","rent":"100,690","yoy":12.6,"txns":"18,239","confidence":75,"communities":["Burj Khalifa","Business Bay"]},
+  {"name":"Dubai Creek Harbour","lat":25.1981023,"lon":55.3618487,"color":"#D4A017","tier":"Moderate","tier_num":2,"radius":10.18375,"yield":5.08,"sale_price":"21,630","rent":"99,935","yoy":16.8,"txns":"8,147","confidence":80,"communities":["Al Khairan First"]},
+  {"name":"Dubai Hills Estate","lat":25.1213955,"lon":55.2643363,"color":"#D4A017","tier":"Moderate","tier_num":2,"radius":10.2375,"yield":5.96,"sale_price":"21,083","rent":"115,000","yoy":14.5,"txns":"8,190","confidence":84,"communities":["Hadaeq Sheikh Mohammed Bin Rashid"]},
+  {"name":"Dubai Marina","lat":25.0786415,"lon":55.1352524,"color":"#D4A017","tier":"Moderate","tier_num":2,"radius":11.235,"yield":5.78,"sale_price":"17,172","rent":"107,035","yoy":13.2,"txns":"8,988","confidence":78,"communities":["Marsa Dubai"]},
+  {"name":"Jumeirah Village Circle","lat":25.0565882,"lon":55.2079869,"color":"#D4A017","tier":"Moderate","tier_num":2,"radius":25.0,"yield":6.31,"sale_price":"12,024","rent":"55,424","yoy":11.4,"txns":"21,801","confidence":69,"communities":["Al Barsha South Fourth"]},
+  {"name":"Al Thanyah Third","lat":25.105,"lon":55.181,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":4.77,"sale_price":"17,213","rent":"81,894","yoy":14.5,"txns":"121","confidence":58,"communities":["Al Thanyah Third"]},
+  {"name":"Barsha Heights","lat":25.0982842,"lon":55.1757823,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.33,"sale_price":"11,837","rent":"82,867","yoy":22.7,"txns":"223","confidence":62,"communities":["Al Thanyah First"]},
+  {"name":"City Walk","lat":25.2081589,"lon":55.2618737,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":3.82,"sale_price":"25,393","rent":"155,000","yoy":19.3,"txns":"2,184","confidence":55,"communities":["Al Wasl"]},
+  {"name":"DAMAC HILLS","lat":25.0280123,"lon":55.2640498,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":3.49,"sale_price":"13,030","rent":"25,000","yoy":18.4,"txns":"2,776","confidence":69,"communities":["Al Hebiah Third"]},
+  {"name":"DAMAC HILLS 2","lat":24.9875615,"lon":55.3867909,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.86,"sale_price":"11,511","rent":"31,250","yoy":41.0,"txns":"740","confidence":88,"communities":["Madinat Hind 4"]},
+  {"name":"Discovery Gardens","lat":25.0352571,"lon":55.1454134,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.57,"sale_price":"9,355","rent":"47,204","yoy":27.9,"txns":"1,748","confidence":96,"communities":["Jabal Ali","Jabal Ali First"]},
+  {"name":"Down Town Jabal Ali","lat":24.985,"lon":55.085,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":4.92,"sale_price":"12,048","rent":"40,000","yoy":25.0,"txns":"587","confidence":92,"communities":["Jabal Ali Industrial Second"]},
+  {"name":"Dubai Land Residence Complex","lat":25.0853591,"lon":55.382978,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":5.6,"sale_price":"9,910","rent":"41,968","yoy":31.4,"txns":"3,764","confidence":95,"communities":["Wadi Al Safa 5"]},
+  {"name":"Dubai Maritime City","lat":25.2496256,"lon":55.276165,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":3.0,"sale_price":"25,013","rent":"67,618","yoy":19.9,"txns":"2,236","confidence":71,"communities":["Madinat Dubai Almelaheyah"]},
+  {"name":"Dubai Science Park","lat":25.0735423,"lon":55.2412462,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":4.38,"sale_price":"14,123","rent":"43,333","yoy":27.4,"txns":"1,858","confidence":93,"communities":["Al Barshaa South Second"]},
+  {"name":"Dubai Sports City","lat":25.0321379,"lon":55.219353,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.19,"sale_price":"9,769","rent":"45,858","yoy":48.6,"txns":"4,251","confidence":94,"communities":["Al Hebiah Fourth"]},
+  {"name":"Dubai World Central","lat":24.9091456,"lon":55.171775,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":4.33,"sale_price":"15,282","rent":"54,635","yoy":17.1,"txns":"1,653","confidence":62,"communities":["Madinat Al Mataar"]},
+  {"name":"International Media Production Zone","lat":25.095,"lon":55.17,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":5.55,"sale_price":"10,725","rent":"42,955","yoy":21.3,"txns":"2,724","confidence":91,"communities":["Me'Aisem First"]},
+  {"name":"Jaddaf Waterfront","lat":25.2268312,"lon":55.3380861,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":5.41,"sale_price":"14,835","rent":"72,114","yoy":24.4,"txns":"672","confidence":83,"communities":["Al Jadaf"]},
+  {"name":"Jumeirah Islands","lat":25.0570585,"lon":55.1561456,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.8,"sale_price":"11,725","rent":"87,699","yoy":20.7,"txns":"2,127","confidence":48,"communities":["Al Thanyah Fifth"]},
+  {"name":"Liwan1","lat":25.078,"lon":55.375,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.8,"sale_price":"8,445","rent":"49,305","yoy":51.5,"txns":"930","confidence":90,"communities":["Wadi Al Safa 2"]},
+  {"name":"Majan","lat":25.0900762,"lon":55.3160976,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":5.4,"sale_price":"13,359","rent":"63,505","yoy":52.1,"txns":"1,365","confidence":91,"communities":["Wadi Al Safa 3"]},
+  {"name":"Meydan One Community","lat":25.180268,"lon":55.2495415,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":7.28,"sale_price":"17,717","rent":"85,344","yoy":17.9,"txns":"5,633","confidence":41,"communities":["Al Merkadh"]},
+  {"name":"Mina Rashid","lat":25.2709307,"lon":55.265831,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":3.37,"sale_price":"22,267","rent":"67,618","yoy":24.3,"txns":"1,664","confidence":89,"communities":["Madinat Dubai Almelaheyah"]},
+  {"name":"Mohammed Bin Rashid AL Maktoum District 11","lat":25.175,"lon":55.285,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":6.41,"sale_price":"11,247","rent":"63,505","yoy":67.5,"txns":"135","confidence":87,"communities":["Wadi Al Safa 3"]},
+  {"name":"Saih Shuaib 2","lat":24.8578572,"lon":55.0608716,"color":"#E07B39","tier":"Emerging","tier_num":3,"radius":8.0,"yield":7.2,"sale_price":"10,876","rent":"47,125","yoy":35.0,"txns":"146","confidence":86,"communities":["Saih Shuaib 2"]},
+  {"name":"Bluewaters Island","lat":25.0799056,"lon":55.1219161,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":3.24,"sale_price":"30,627","rent":"107,035","yoy":-4.7,"txns":"327","confidence":93,"communities":["Marsa Dubai"]},
+  {"name":"DownTown Dubai","lat":25.1947582,"lon":55.2780591,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":11.60125,"yield":4.69,"sale_price":"24,520","rent":"100,690","yoy":7.1,"txns":"9,281","confidence":49,"communities":["Burj Khalifa","Business Bay"]},
+  {"name":"Dubai Harbour","lat":25.0956188,"lon":55.1380009,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":2.95,"sale_price":"33,658","rent":"107,035","yoy":-0.2,"txns":"4,751","confidence":98,"communities":["Marsa Dubai"]},
+  {"name":"Dubai Health Care City Phase 2","lat":25.233,"lon":55.318,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":5.39,"sale_price":"14,891","rent":"72,114","yoy":-0.8,"txns":"1,907","confidence":73,"communities":["Al Jadaf"]},
+  {"name":"Dubai Water Canal","lat":25.1815727,"lon":55.2486144,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":3.36,"sale_price":"24,606","rent":"106,667","yoy":10.1,"txns":"1,093","confidence":60,"communities":["Al Wasl","Jumeirah Second"]},
+  {"name":"Jumeirah Lakes Towers","lat":25.0708766,"lon":55.1387113,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":5.0,"sale_price":"15,934","rent":"87,699","yoy":1.6,"txns":"5,138","confidence":79,"communities":["Al Thanyah Fifth"]},
+  {"name":"Jumeriah Beach Residence  - JBR","lat":25.0771,"lon":55.1316,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":5.32,"sale_price":"18,642","rent":"107,035","yoy":10.4,"txns":"1,907","confidence":56,"communities":["Marsa Dubai"]},
+  {"name":"LA MER","lat":25.2270926,"lon":55.256325,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":3.49,"sale_price":"24,294","rent":"106,867","yoy":3.9,"txns":"1,003","confidence":73,"communities":["Jumeirah First"]},
+  {"name":"Marsa Dubai","lat":25.0763848,"lon":55.1406217,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":2.91,"sale_price":"34,124","rent":"107,035","yoy":-12.7,"txns":"721","confidence":97,"communities":["Marsa Dubai"]},
+  {"name":"Palm Jumeirah","lat":25.1195886,"lon":55.1328797,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":4.21,"sale_price":"24,754","rent":"148,367","yoy":-0.9,"txns":"4,157","confidence":91,"communities":["Palm Jumeirah"]},
+  {"name":"Pearl Jumeira","lat":25.244474,"lon":55.2589597,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":3.12,"sale_price":"27,230","rent":"106,867","yoy":-11.5,"txns":"35","confidence":87,"communities":["Jumeirah First"]},
+  {"name":"Site A","lat":25.2052,"lon":55.2587163,"color":"#C0392B","tier":"Low Yield","tier_num":4,"radius":8.0,"yield":4.48,"sale_price":"30,268","rent":"145,000","yoy":6.8,"txns":"654","confidence":76,"communities":["Al Safouh Second"]}
+];
+
+// ── MAP ──
+let map, tileLayer, markers = [], activeTiers = {1:true,2:true,3:true,4:true};
+let mapInitialised = false;
+
+const TILES = {
+  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+};
+
+function initMap() {
+  mapInitialised = true;
+  map = L.map('leaflet-map', { center:[25.1,55.22], zoom:11, zoomControl:true });
+  tileLayer = L.tileLayer(TILES.dark, { attribution:'© CartoDB' }).addTo(map);
+  buildMarkers();
+  buildList();
+}
+
+function buildMarkers() {
+  markers.forEach(m => map.removeLayer(m.circle));
+  markers = [];
+  PROJECTS.forEach((p,i) => {
+    const dName = displayName(p.name);
+    const circle = L.circleMarker([p.lat, p.lon], {
+      radius: 9,
+      color: '#fff',
+      fillColor: p.color,
+      fillOpacity: 0.9,
+      weight: 1.5,
+      opacity: 1
+    }).addTo(map);
+
+    circle.bindTooltip(dName, {
+      permanent: false,
+      direction: 'top',
+      className: 'leaflet-tooltip-custom',
+      offset: [0,-4]
+    });
+
+    circle.on('click', () => openDetail(i));
+    markers.push({ circle, proj: p, index: i, visible: true });
+  });
+}
+
+function buildList() {
+  const list = document.getElementById('proj-list');
+  list.innerHTML = '';
+  const sorted = [...PROJECTS].sort((a,b) => b.yield - a.yield);
+  sorted.forEach((p, si) => {
+    const realIdx = PROJECTS.indexOf(p);
+    const dName = displayName(p.name);
+    const item = document.createElement('div');
+    item.className = 'proj-item';
+    item.id = 'proj-item-' + realIdx;
+    item.innerHTML = `
+      <div class="proj-dot" style="background:${p.color}"></div>
+      <div class="proj-name">${dName}</div>
+      <div class="proj-yield" style="color:${p.color}">${p.yield}%</div>
+    `;
+    item.onclick = () => {
+      openDetail(realIdx);
+      map.flyTo([p.lat, p.lon], 14, { duration: 1 });
+    };
+    list.appendChild(item);
+  });
+}
+
+function filterProjects() {
+  const q = document.getElementById('proj-search').value.toLowerCase();
+  document.querySelectorAll('.proj-item').forEach(el => {
+    const name = el.querySelector('.proj-name').textContent.toLowerCase();
+    el.style.display = name.includes(q) ? 'flex' : 'none';
+  });
+}
+
+function toggleTier(num, btn) {
+  // Remove active-pill from all pill buttons
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active-pill'));
+  btn.classList.add('active-pill');
+
+  if(num === 0) {
+    // All
+    activeTiers = {1:true, 2:true, 3:true, 4:true};
+    markers.forEach(m => { if(!map.hasLayer(m.circle)) map.addLayer(m.circle); });
+  } else {
+    // Single tier selected
+    activeTiers = {1:false, 2:false, 3:false, 4:false};
+    activeTiers[num] = true;
+    markers.forEach(m => {
+      if(m.proj.tier_num === num) {
+        if(!map.hasLayer(m.circle)) map.addLayer(m.circle);
+      } else {
+        if(map.hasLayer(m.circle)) map.removeLayer(m.circle);
+      }
+    });
+  }
+}
+
+function switchTile(type, btn) {
+  document.querySelectorAll('.tile-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  map.removeLayer(tileLayer);
+  tileLayer = L.tileLayer(TILES[type], { attribution:'© CartoDB / OSM' }).addTo(map);
+}
+
+function openDetail(idx) {
+  const p = PROJECTS[idx];
+  const dName = displayName(p.name);
+  const panel = document.getElementById('detail-panel');
+  panel.classList.add('open');
+
+  // Tier badge
+  const badge = document.getElementById('d-tier-badge');
+  const tierColors = { 'High Yield':'#1A7A4A','Moderate':'#D4A017','Emerging':'#E07B39','Low Yield':'#C0392B' };
+  badge.textContent = p.tier;
+  badge.style.background = tierColors[p.tier] + '22';
+  badge.style.color = tierColors[p.tier];
+  badge.style.border = '1px solid ' + tierColors[p.tier] + '55';
+
+  document.getElementById('d-name').textContent = dName;
+  document.getElementById('d-yield').textContent = p.yield + '%';
+  document.getElementById('d-price').textContent = 'AED ' + p.sale_price + '/sqm';
+  document.getElementById('d-rent').textContent = 'AED ' + p.rent;
+
+  const yoy = p.yoy;
+  const yoyEl = document.getElementById('d-yoy');
+  yoyEl.textContent = (yoy >= 0 ? '▲ +' : '▼ ') + yoy + '%';
+  yoyEl.style.color = yoy >= 0 ? '#1A7A4A' : '#C0392B';
+
+  document.getElementById('d-txns').textContent = p.txns;
+
+  const conf = p.confidence;
+  document.getElementById('d-conf-val').textContent = conf + '%';
+  document.getElementById('d-conf-bar').style.width = conf + '%';
+  const signal = conf >= 85 ? '✅ Strong Signal' : conf >= 65 ? '⚡ Moderate Signal' : '⚠️ Borderline — verify independently';
+  document.getElementById('d-conf-signal').textContent = signal;
+
+  // Property types
+  const propGrid = document.getElementById('d-prop-types');
+  propGrid.innerHTML = '';
+  const types = getPropTypes(dName);
+  types.forEach(t => {
+    const chip = document.createElement('div');
+    chip.className = 'prop-type-chip';
+    chip.textContent = t;
+    propGrid.appendChild(chip);
+  });
+
+  // Communities
+  const chips = document.getElementById('d-communities');
+  chips.innerHTML = '';
+  p.communities.forEach(c => {
+    const chip = document.createElement('span');
+    chip.className = 'comm-chip';
+    chip.textContent = c;
+    chips.appendChild(chip);
+  });
+
+  // Highlight list item
+  document.querySelectorAll('.proj-item').forEach(el => el.classList.remove('selected'));
+  const listItem = document.getElementById('proj-item-' + idx);
+  if(listItem) { listItem.classList.add('selected'); listItem.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+  document.querySelectorAll('.proj-item').forEach(el => el.classList.remove('selected'));
+}
+
+// ── FAQ ──
+function toggleFaq(el) {
+  const ans = el.nextElementSibling;
+  const icon = el.querySelector('span');
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-q span').forEach(s => s.textContent = '+');
+  if(!isOpen) {
+    ans.classList.add('open');
+    icon.textContent = '−';
+  }
+}
+
+// Leaflet tooltip custom style
+const tooltipStyle = document.createElement('style');
+tooltipStyle.textContent = '.leaflet-tooltip-custom { background: rgba(10,22,40,0.92); border: 1px solid rgba(201,168,76,0.4); color: #F5F0E8; font-family: "DM Sans", sans-serif; font-size: 12px; padding: 4px 10px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }';
+document.head.appendChild(tooltipStyle);
+</script>
+</body>
+</html>
